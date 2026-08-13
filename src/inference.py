@@ -177,7 +177,7 @@ class ModelInference:
 
             result = {
                 "estimated_price": round(float(prediction), 2),
-                "confidence_interval": {
+                "estimated_range": {
                     "lower": round(float(lower_bound), 2),
                     "upper": round(float(upper_bound), 2),
                 },

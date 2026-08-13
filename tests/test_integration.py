@@ -311,7 +311,7 @@ class TestFullPipeline:
         result = service.predict(input_data)
         assert "estimated_price" in result
         assert result["estimated_price"] > 0
-        assert "confidence_interval" in result
+        assert "estimated_range" in result
 
     def test_batch_prediction_integration(self, trained_model_path):
         """Test batch prediction with mixed valid/invalid inputs."""

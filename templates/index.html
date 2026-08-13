@@ -402,7 +402,7 @@
         <div class="brand">
             <div class="brand-icon">&#128663;</div>
             <h1>Vehicle Price Prediction</h1>
-            <p>ML-powered fair market value estimation for used vehicles. Built with scikit-learn and FastAPI for production-grade inference.</p>
+            <p>ML-powered fair market value estimation for used vehicles. Built with scikit-learn and FastAPI for deployment-ready inference.</p>
         </div>
 
         <div class="stats-grid">
@@ -553,8 +553,7 @@
                 <div class="result-label">Estimated Fair Market Value</div>
                 <div class="result-price" id="resultPrice">$0</div>
                 <div class="result-details">
-                    <div class="detail-item">Range: <span id="resultRange">-</span></div>
-                    <div class="detail-item">Confidence: <span>95%</span></div>
+                    <div class="detail-item">Estimated Range (±5%): <span id="resultRange">-</span></div>
                 </div>
             </div>
 
@@ -607,8 +606,8 @@
             document.getElementById('resultPrice').textContent =
                 '$' + data.estimated_price.toLocaleString('en-US', {minimumFractionDigits: 0});
             document.getElementById('resultRange').textContent =
-                '$' + data.confidence_interval.lower.toLocaleString() +
-                ' - $' + data.confidence_interval.upper.toLocaleString();
+                '$' + data.estimated_range.lower.toLocaleString() +
+                ' \u2013 $' + data.estimated_range.upper.toLocaleString();
 
             resultCard.classList.add('show');
 

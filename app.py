@@ -147,8 +147,8 @@ class PredictionResponse(BaseModel):
     """Response schema for a successful prediction."""
 
     estimated_price: float = Field(..., description="Estimated vehicle price in USD")
-    confidence_interval: dict = Field(
-        ..., description="Lower and upper bounds of the estimate"
+    estimated_range: dict = Field(
+        ..., description="Estimated price range (±5% illustrative band)"
     )
     currency: str = Field(default="USD", description="Currency of the estimate")
     timestamp: str = Field(..., description="Prediction timestamp (ISO format)")
@@ -273,7 +273,7 @@ def predict_price(vehicle: VehicleInput):
 
         response = PredictionResponse(
             estimated_price=result["estimated_price"],
-            confidence_interval=result["confidence_interval"],
+            estimated_range=result["estimated_range"],
             currency=result["currency"],
             timestamp=datetime.now(timezone.utc).isoformat(),
         )
