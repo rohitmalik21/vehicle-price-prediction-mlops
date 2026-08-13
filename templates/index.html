@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Price Prediction | Group 118</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: #e2e8f0;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Left Panel */
+        .left-panel {
+            width: 38%;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .brand {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+        }
+
+        .brand h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f8fafc, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .brand p {
+            font-size: 15px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 18px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .stat-card .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .stat-card .value.accent {
+            color: #3b82f6;
+        }
+
+        .stat-card .value.green {
+            color: #10b981;
+        }
+
+        /* Links */
+        .quick-links {
+            display: flex;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quick-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .quick-links a:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.4);
+            color: #3b82f6;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 62%;
+            padding: 40px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 640px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 36px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-header {
+            margin-bottom: 28px;
+        }
+
+        .form-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+
+        .form-header p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px 14px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #f1f5f9;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        .form-group select option {
+            background: #1e293b;
+            color: #f1f5f9;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Result Card */
+        .result-card {
+            margin-top: 20px;
+            padding: 24px;
+            background: rgba(16, 185, 129, 0.06);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 14px;
+            display: none;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-card .result-label {
+            font-size: 12px;
+            color: #10b981;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .result-card .result-price {
+            font-size: 36px;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 12px;
+        }
+
+        .result-card .result-details {
+            display: flex;
+            gap: 20px;
+        }
+
+        .result-card .detail-item {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .result-card .detail-item span {
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        /* Error Card */
+        .error-card {
+            margin-top: 20px;
+            padding: 18px;
+            background: rgba(239, 68, 68, 0.06);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 14px;
+            display: none;
+            animation: slideUp 0.4s ease;
+            color: #fca5a5;
+            font-size: 14px;
+        }
+
+        .error-card.show {
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            left: 40px;
+            font-size: 12px;
+            color: #475569;
+            z-index: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+            .left-panel, .right-panel {
+                width: 100%;
+                padding: 30px 24px;
+            }
+            .left-panel {
+                min-height: auto;
+            }
+            .right-panel {
+                padding-top: 0;
+            }
+            .footer {
+                position: static;
+                text-align: center;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Left Panel: Branding & Stats -->
+    <div class="left-panel">
+        <div class="brand">
+            <div class="brand-icon">&#128663;</div>
+            <h1>Vehicle Price Prediction</h1>
+            <p>ML-powered fair market value estimation for used vehicles. Built with scikit-learn and FastAPI for production-grade inference.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Model Type</div>
+                <div class="value accent">RF</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Features</div>
+                <div class="value">10</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">API Version</div>
+                <div class="value green">v2.0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Status</div>
+                <div class="value green" id="statusValue">Live</div>
+            </div>
+        </div>
+
+        <div class="quick-links">
+            <a href="/docs" target="_blank">&#128214; Swagger Docs</a>
+            <a href="/redoc" target="_blank">&#128196; ReDoc</a>
+            <a href="/health" target="_blank">&#9889; Health</a>
+        </div>
+
+        <div class="footer">
+            Group 118 | AIMLCZG546 - Software Engineering for ML
+        </div>
+    </div>
+
+    <!-- Right Panel: Prediction Form -->
+    <div class="right-panel">
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Estimate Vehicle Price</h2>
+                <p>Enter vehicle details to get an instant price prediction</p>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Make</label>
+                    <select id="make">
+                        <option value="Toyota">Toyota</option>
+                        <option value="Honda">Honda</option>
+                        <option value="Ford">Ford</option>
+                        <option value="BMW">BMW</option>
+                        <option value="Hyundai">Hyundai</option>
+                        <option value="Mercedes">Mercedes</option>
+                        <option value="Audi">Audi</option>
+                        <option value="Nissan">Nissan</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Model</label>
+                    <select id="model">
+                        <option value="Camry">Camry</option>
+                        <option value="Civic">Civic</option>
+                        <option value="Figo">Figo</option>
+                        <option value="Corolla">Corolla</option>
+                        <option value="City">City</option>
+                        <option value="X3">X3</option>
+                        <option value="X5">X5</option>
+                        <option value="Creta">Creta</option>
+                        <option value="EcoSport">EcoSport</option>
+                        <option value="C-Class">C-Class</option>
+                        <option value="A4">A4</option>
+                        <option value="Innova">Innova</option>
+                        <option value="Accord">Accord</option>
+                        <option value="Verna">Verna</option>
+                        <option value="Altima">Altima</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Year</label>
+                    <input type="number" id="year" value="2020" min="1990" max="2026">
+                </div>
+
+                <div class="form-group">
+                    <label>Mileage (km)</label>
+                    <input type="number" id="mileage" value="30000" min="0" max="500000">
+                </div>
+
+                <div class="form-group">
+                    <label>Fuel Type</label>
+                    <select id="fuel_type">
+                        <option value="Petrol">Petrol</option>
+                        <option value="Diesel">Diesel</option>
+                        <option value="Hybrid">Hybrid</option>
+                        <option value="Electric">Electric</option>
+                        <option value="CNG">CNG</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Transmission</label>
+                    <select id="transmission">
+                        <option value="Automatic">Automatic</option>
+                        <option value="Manual">Manual</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Engine (Liters)</label>
+                    <input type="number" id="engine_capacity" value="2.0" min="0.5" max="6.0" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label>Condition</label>
+                    <select id="condition">
+                        <option value="Excellent">Excellent</option>
+                        <option value="Good" selected>Good</option>
+                        <option value="Fair">Fair</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Ownership</label>
+                    <select id="ownership">
+                        <option value="First">First Owner</option>
+                        <option value="Second">Second Owner</option>
+                        <option value="Third">Third Owner</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <select id="location">
+                        <option value="Delhi">Delhi</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="predictBtn" onclick="predictPrice()">
+                Predict Price
+            </button>
+
+            <!-- Result -->
+            <div class="result-card" id="resultCard">
+                <div class="result-label">Estimated Fair Market Value</div>
+                <div class="result-price" id="resultPrice">$0</div>
+                <div class="result-details">
+                    <div class="detail-item">Range: <span id="resultRange">-</span></div>
+                    <div class="detail-item">Confidence: <span>95%</span></div>
+                </div>
+            </div>
+
+            <!-- Error -->
+            <div class="error-card" id="errorCard">
+                <strong>Error:</strong> <span id="errorMsg">Something went wrong.</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function predictPrice() {
+        const btn = document.getElementById('predictBtn');
+        const resultCard = document.getElementById('resultCard');
+        const errorCard = document.getElementById('errorCard');
+
+        resultCard.classList.remove('show');
+        errorCard.classList.remove('show');
+        btn.classList.add('loading');
+        btn.textContent = 'Predicting...';
+
+        const payload = {
+            make: document.getElementById('make').value,
+            model: document.getElementById('model').value,
+            year: parseInt(document.getElementById('year').value),
+            mileage: parseFloat(document.getElementById('mileage').value),
+            fuel_type: document.getElementById('fuel_type').value,
+            transmission: document.getElementById('transmission').value,
+            engine_capacity: parseFloat(document.getElementById('engine_capacity').value),
+            condition: document.getElementById('condition').value,
+            ownership: document.getElementById('ownership').value,
+            location: document.getElementById('location').value
+        };
+
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.detail || 'Prediction failed');
+            }
+
+            const data = await response.json();
+
+            document.getElementById('resultPrice').textContent =
+                '$' + data.estimated_price.toLocaleString('en-US', {minimumFractionDigits: 0});
+            document.getElementById('resultRange').textContent =
+                '$' + data.confidence_interval.lower.toLocaleString() +
+                ' - $' + data.confidence_interval.upper.toLocaleString();
+
+            resultCard.classList.add('show');
+
+        } catch (error) {
+            document.getElementById('errorMsg').textContent = error.message;
+            errorCard.classList.add('show');
+        } finally {
+            btn.classList.remove('loading');
+            btn.textContent = 'Predict Price';
+        }
+    }
+
+    // Check API health on load
+    fetch('/health')
+        .then(r => r.json())
+        .then(data => {
+            const el = document.getElementById('statusValue');
+            if (data.model_loaded) {
+                el.textContent = 'Live';
+                el.style.color = '#10b981';
+            } else {
+                el.textContent = 'Degraded';
+                el.style.color = '#f59e0b';
+            }
+        })
+        .catch(() => {
+            document.getElementById('statusValue').textContent = 'Offline';
+            document.getElementById('statusValue').style.color = '#ef4444';
+        });
+</script>
+
+</body>
+</html>
