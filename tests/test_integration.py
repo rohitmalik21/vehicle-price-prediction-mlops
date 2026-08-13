@@ -14,11 +14,11 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from fastapi.testclient import TestClient  # noqa: E402
+
 from src.data_ingestion import DataIngestor  # noqa: E402
 from src.inference import ModelInference  # noqa: E402
 from src.model_trainer import ModelTrainer  # noqa: E402
-
-from fastapi.testclient import TestClient  # noqa: E402
 
 # ============================================================
 # Test Fixtures

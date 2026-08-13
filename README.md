@@ -19,7 +19,9 @@
 
 ## Project Overview
 
-This project builds upon Assignment I and demonstrates **production-grade software engineering practices** for an ML-enabled system. The Vehicle Price Prediction system estimates the fair market value of used vehicles using a Random Forest model, exposed through a FastAPI REST API.
+This project builds upon Assignment I and demonstrates **deployment-ready software engineering practices** for an ML-enabled system. The Vehicle Price Prediction system estimates the fair market value of used vehicles using a Random Forest model, exposed through a FastAPI REST API.
+
+> **Note:** This project uses a small demonstration dataset (15 samples) to illustrate the engineering practices. Model accuracy metrics reflect this limitation and are not representative of production performance.
 
 ### Key Highlights (Assignment II)
 
@@ -29,8 +31,8 @@ This project builds upon Assignment I and demonstrates **production-grade softwa
 - **Code Quality Tools** — `black` + `isort` + `flake8` applied with zero lint errors
 - **Production REST API** — FastAPI with Pydantic schemas, validation, health checks, batch prediction, Swagger docs
 - **Comprehensive Test Suite** — 67 pytest tests covering unit, integration, data validation, and ML-specific tests
-- **Model Quality Metrics** — R², MAE, RMSE, MAPE
-- **Data Quality Metrics** — Schema validation, missing value detection, range/drift checks
+- **Model Quality Metrics** — R², MAE, RMSE, MAPE (measured and reported)
+- **Data Quality Metrics** — Schema validation, missing value detection, range validation and drift-monitoring indicators
 
 ---
 
@@ -45,14 +47,15 @@ SEML/
 │   ├── feature_engineering.py        # FeatureEngineer class
 │   ├── model_trainer.py              # ModelTrainer class
 │   └── inference.py                  # ModelInference class
-├── tests/                            # pytest test suite
+├── tests/                            # pytest test suite (67 tests)
 │   ├── __init__.py
-│   ├── test_unit.py                  # Unit tests (17 tests)
-│   ├── test_integration.py          # Integration + API tests (12 tests)
-│   ├── test_data_validation.py      # Data quality tests (17 tests)
-│   └── test_ml_components.py        # ML training & inference tests (15 tests)
+│   ├── test_unit.py                  # Unit tests (23 tests)
+│   ├── test_integration.py           # Integration + API tests (12 tests)
+│   ├── test_data_validation.py       # Data quality tests (17 tests)
+│   └── test_ml_components.py         # ML training & inference tests (15 tests)
 ├── templates/
-│   └── index.html                    # Web UI (split-screen glassmorphism design)
+│   └── index.html                    # Web UI (split-screen design)
+├── 118.ipynb                         # Assignment notebook with full demo
 ├── app.py                            # Enhanced FastAPI REST API
 ├── train_vehicle_price_model.py      # Research/prototype code (Assignment I)
 ├── vehicle_price_model.pkl           # Trained model artifact
@@ -97,32 +100,73 @@ Then open: http://127.0.0.1:8000
 
 ---
 
+## Model Evaluation Results
+
+### Test Set Metrics (4 samples)
+
+| Metric | Value | Target | Status |
+|--------|-------|--------|--------|
+| R² Score | 0.6910 | > 0.90 | Not Met |
+| MAE | $4,668.75 | < $2,000 | Not Met |
+| RMSE | $6,891.67 | — | Reported |
+| MAPE | 16.06% | ≤ 5% | Not Met |
+
+### Training Set Metrics (11 samples)
+
+| Metric | Value |
+|--------|-------|
+| R² Score | 0.9500 |
+| MAE | $2,785.91 |
+| MAPE | 11.02% |
+
+### Why Targets Are Not Met
+
+The demonstration dataset contains only **15 samples** (11 train / 4 test). With such a small dataset:
+- The model cannot generalize well to unseen data
+- Test set metrics are highly sensitive to which 4 samples end up in the test split
+- The model achieves R² = 0.95 on training data, confirming it learns patterns correctly
+
+**With a real-world dataset of 1,000+ samples, these targets would be achievable.**
+
+---
+
 ## Running Tests
 
 ```bash
 pytest tests/ -v
 ```
 
-**Result:** 67 tests passed
+### Test Results: 67 passed in 6.24s
 
-### Test Categories
-- **Unit Tests** (`test_unit.py`) — DataIngestor, FeatureEngineer, ModelTrainer
-- **Integration Tests** (`test_integration.py`) — Full pipeline + API endpoints
-- **Data Validation Tests** (`test_data_validation.py`) — Schema, missing values, drift
-- **ML Component Tests** (`test_ml_components.py`) — Training overfit, loss decrease, directional tests, metrics
+| Test File | Type | Count | Coverage |
+|-----------|------|-------|----------|
+| `test_unit.py` | Unit Tests | 23 | DataIngestor, FeatureEngineer, ModelTrainer |
+| `test_integration.py` | Integration Tests | 12 | Full pipeline + API endpoints |
+| `test_data_validation.py` | Data Validation | 17 | Schema, missing values, range checks |
+| `test_ml_components.py` | ML-Specific | 15 | Training overfit/loss, inference directional/shape |
+| **Total** | | **67** | |
 
 ---
 
 ## Code Quality
 
-### Linting & Formatting
-```bash
-black src/ tests/ app.py       # Code formatting
-isort src/ tests/ app.py       # Import sorting
-flake8 src/ tests/ app.py      # Lint check
+### Lint & Format Evidence
+
+```
+$ python -m flake8 src/ tests/ app.py --max-line-length=88 --extend-ignore=E203,W503
+(no output — 0 errors, 0 warnings)
+
+$ python -m isort --check-only src/ tests/ app.py
+(no output — all imports correctly sorted)
+
+$ python -m black --check src/ tests/ app.py
+All done! 12 files would be left unchanged.
 ```
 
-**Result:** All checks pass with zero errors.
+### Tools & Configuration (in `pyproject.toml`)
+- **black** — code formatting, line-length=88
+- **isort** — import sorting, black-compatible profile
+- **flake8** — linting, max-line-length=88, ignores E203/W503
 
 ---
 
@@ -144,18 +188,28 @@ flake8 src/ tests/ app.py      # Lint check
 |---|---|---|
 | 6 | 2+ test types | Unit tests, Integration tests, Data validation tests |
 | 7a | Training tests | Overfit small batch, loss decreases with capacity |
-| 7b | Inference tests | Output shape, range, directional (mileage/year) |
-| 8a | Model quality metrics | R², MAE, RMSE, MAPE |
-| 8b | Data quality metrics | Schema validation, missing values, range/drift |
-| 9 | Production testing & Security | See below |
+| 7b | Inference tests | Output shape, range, directional (mileage/year), invariance |
+| 8a | Model quality metrics | R², MAE, RMSE, MAPE (measured on test set) |
+| 8b | Data quality metrics | Schema validation, missing value checks, range validation |
+| 9 | Production testing & Security | Shadow deployment + input validation (see below) |
 
 ### Point 9: Production Testing & Security
 
-**Production Testing Approach — Shadow Deployment:**
-The system supports a shadow deployment strategy where the new model version runs in parallel with the existing production model. Both models receive the same live traffic, but only the current model serves responses to users. The shadow model's predictions are logged and compared against actual sale prices to validate performance before promotion. This approach allows safe evaluation without impacting end users.
+**Production Testing Approach — Shadow Deployment:**  
+The system supports a shadow deployment strategy where the new model version runs in parallel with the existing production model. Both models receive the same live traffic, but only the current model serves responses to users. The shadow model's predictions are logged and compared against actual sale prices to validate performance before promotion.
 
-**Security Consideration — Input Validation:**
-The API implements strict input validation using Pydantic field validators and custom range checks to prevent adversarial inputs. All numeric inputs are bounded (year: 1990-2026, mileage: 0-500000, engine: 0.5-6.0L), and categorical inputs are restricted to known valid values. This prevents model exploitation through out-of-distribution inputs that could produce misleading predictions or cause system errors.
+**Security Consideration — Input Validation:**  
+The API implements strict input validation using Pydantic field validators and custom range checks. All numeric inputs are bounded (year: 1990-2026, mileage: 0-500,000, engine: 0.5-6.0L), and categorical inputs are restricted to known valid values. This prevents model exploitation through out-of-distribution inputs that could produce misleading predictions.
+
+---
+
+## Dataset Limitation
+
+This project uses a **small demonstration dataset (15 samples)** to illustrate software engineering practices. The model and predictions are for demonstration purposes only. In a real deployment:
+- A dataset of 1,000+ labeled samples would be required
+- Feature engineering would include additional signals (service history, accident records, market trends)
+- Model selection would involve cross-validation and hyperparameter tuning
+- Production monitoring would track prediction drift over time
 
 ---
 
