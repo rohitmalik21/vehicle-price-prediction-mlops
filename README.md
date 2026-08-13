@@ -10,10 +10,10 @@
 
 | Sl. No | BITS ID | Name | Contribution (Qualitative) | % Contribution |
 |--------|---------|------|---------------------------|----------------|
-| 1 | 2024AD05351 | There Sukanya | Code refactoring (OOP design), data ingestion module, documentation | 25% |
-| 2 | 2024AC05813 | Shajna Thykeel | Feature engineering module, data validation tests, quality metrics | 25% |
-| 3 | 2024AC05988 | Rohit Malik | REST API design (FastAPI), integration tests, deployment config | 25% |
-| 4 | 2024AD05123 | Suraj Prakash Uniyal | ML pipeline implementation, model training/inference tests, linting | 25% |
+| 1 | 2024AC05988 | Rohit Malik | Overall solution architecture and integration, FastAPI/API implementation, notebook consolidation, repository management, test-result integration, and final report preparation | 25% |
+| 2 | 2024AD05123 | Suraj Prakash Uniyal | ML pipeline review, model training and inference testing, model-quality metrics verification, pytest execution, and code-quality/lint validation | 25% |
+| 3 | 2024AD05351 | There Sukanya | OOP refactoring review, data-ingestion validation, research-vs-production analysis, and documentation review | 25% |
+| 4 | 2024AC05813 | Shajna Thykeel | Feature-engineering review, data-quality validation, schema/missing-value/range testing, and data-quality metrics verification | 25% |
 
 ---
 
